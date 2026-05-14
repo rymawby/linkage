@@ -1,0 +1,46 @@
+# macOS Finder
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Thumbnails
+.Thumbs.db
+
+# Xcode — user-specific state (per-developer; not shared)
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+
+# Xcode — build output (kept in DerivedData by default; .build covers SwiftPM)
+build/
+DerivedData/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+Package.pins
+Package.resolved
+
+# Carthage
+Carthage/Build/
+Carthage/Checkouts/
+
+# CocoaPods
+Pods/
+
+# Logs and crash dumps
+*.log
+*.crashlog
+
+# Editor / OS scratch
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Claude Code per-user settings (shared settings are in .claude/settings.json)
+.claude/settings.local.json
