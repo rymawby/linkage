@@ -354,6 +354,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .loopToCopiedLink:
             let entry = LinkHistoryStore.shared.record(reference: reference)
             loopEntryToCopiedLink(entry)
+        case .sendToInbox:
+            let entry = LinkHistoryStore.shared.record(reference: reference)
+            sendToCrowInbox(entry)
         }
     }
 
@@ -378,7 +381,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             performLinkAction(action, entry: bumped)
         case .loopToCopiedLink:
             loopEntryToCopiedLink(resolved)
+        case .sendToInbox:
+            let bumped = LinkHistoryStore.shared.bump(id: resolved.id) ?? resolved
+            sendToCrowInbox(bumped)
         }
+    }
+
+    /// Sends this entry to Crow's `crow://add-card` pipeline. The request id is
+    /// stable for the same Linkage UUID and title, so repeating the action does
+    /// not create a duplicate Inbox capture.
+    private func sendToCrowInbox(_ entry: LinkHistoryEntry) {
+        let title = PluginRegistry.shared.metadata(for: entry.reference).title
+        let link = LinkageURLHandler.makeLinkageURL(for: entry)
+        let requestID = "linkage-\(entry.id.uuidString)-\(Self.stableCaptureHash(title))"
+        var components = URLComponents()
+        components.scheme = "crow"
+        components.host = "add-card"
+        components.queryItems = [
+            URLQueryItem(name: "title", value: title),
+            URLQueryItem(name: "origin", value: "Linkage"),
+            URLQueryItem(name: "link", value: link.absoluteString),
+            URLQueryItem(name: "requestId", value: requestID)
+        ]
+        guard let url = components.url else {
+            HUDWindow.show(message: "Could not build the Crow capture URL")
+            return
+        }
+        guard NSWorkspace.shared.open(url) else {
+            HUDWindow.show(message: "Crow is not installed or cannot accept the capture")
+            return
+        }
+        if PreferencesStore.shared.showNotificationOnCopy {
+            HUDWindow.show(message: "Sent \(title) to Crow Inbox")
+        }
+    }
+
+    private static func stableCaptureHash(_ text: String) -> String {
+        var hash: UInt64 = 1469598103934665603
+        for byte in text.utf8 {
+            hash ^= UInt64(byte)
+            hash &*= 1099511628211
+        }
+        return String(hash, radix: 16)
     }
 
     private func loopEntryToCopiedLink(_ entry: LinkHistoryEntry) {

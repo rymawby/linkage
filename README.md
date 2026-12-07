@@ -21,9 +21,10 @@ URL scheme for scripting and automation.
 - Pluggable capture: built-in plugins for Finder, web browsers (Safari,
   Chrome, Arc, Edge, Brave), Microsoft Outlook (classic and New), and
   Obsidian.
-- Five actions per entry: copy linkage link, copy markdown link, copy
+- Six actions per entry: copy linkage link, copy markdown link, copy
   containing folder linkage link, copy file, **loop** to a previously
-  copied linkage link (bi-directional connection).
+  copied linkage link (bi-directional connection), and **Send to Crow
+  Inbox** through Crow's `crow://add-card` pipeline.
 - Fuzzy-searchable history panel with `⌘`-held inline shortcuts and a
   badge showing how many other entries each one is looped to.
 - Files tracked across moves via macOS bookmarks. URLs and emails are
@@ -91,7 +92,7 @@ is required.
 ## Actions
 
 When the action hotkey fires (or you click an entry in the history
-browser), a chooser pops up with up to five numbered actions. Press the
+browser), a chooser pops up with up to six numbered actions. Press the
 number to fire, or click.
 
 | # | Action | Applies to |
@@ -101,8 +102,15 @@ number to fire, or click.
 | 3 | Copy containing folder linkage link | Files (Finder) only |
 | 4 | Copy file | Files (Finder) only |
 | 5 | Loop to copied link | All references — see [Loops](#loops) below |
+| 6 | Send to Crow Inbox | All references — sends the title, `linkage://open` UUID and origin to Crow; repeating the same entry is idempotent |
 
 Markdown link format: `[<title>](linkage://open?id=<uuid>)`.
+
+**Send to Crow Inbox** opens `crow://add-card` with the entry title, origin
+`Linkage`, the existing `linkage://open?id=<uuid>` reference and a stable
+request id. Crow must be installed and registered for the `crow` scheme. The
+Linkage history entry keeps its UUID, so the captured card points back to the
+same reference.
 
 The title comes from each plugin: filename for files, page title for web
 URLs, subject for emails, note name for Obsidian.
@@ -119,7 +127,7 @@ menu.
 - **`⌘C`** copies the linkage link for the highlighted row directly,
   bypassing the chooser.
 - **Hold `⌘`** to reveal numbered shortcut badges on the highlighted row
-  and in the footer. Press `⌘1`…`⌘5` to fire the matching action without
+  and in the footer. Press `⌘1`…`⌘6` to fire the matching action without
   going through the chooser. Unsupported actions don't appear.
 - Entries are deduplicated by reference: re-copying the same target bumps
   the existing entry to the top of the list.
@@ -149,7 +157,7 @@ You can also loop from the history browser: highlight an entry, press
 - The chooser menu has a **Linked:** section listing each looped
   counterpart with its app/file icon. Click any of them to open it.
 - **Hold `⌘`** in the chooser while a linked item is visible: the
-  `→ Title` row swaps inline for the five numbered actions that apply to
+  `→ Title` row swaps inline for the numbered actions that apply to
   that linked entry, so you can act on it without opening it first.
 - Loops are bi-directional: linking A to B automatically links B to A.
 - Loops survive file moves: they reference entries by stable UUID, not
@@ -212,7 +220,7 @@ plugins introduce new payload keys without touching the core.
      stored references of this kind
    - `metadata(for:)` so the browser can render rows
    - `dedupeKey(for:)` so the store can dedupe
-   - `supportedActions(for:)` to declare which of the five actions apply
+   - `supportedActions(for:)` to declare which of the six actions apply
 3. If your plugin captures from a specific frontmost app, also implement:
    - `capturePriority`
    - `canCapture(fromBundleID:)`

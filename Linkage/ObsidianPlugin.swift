@@ -242,6 +242,6 @@ final class ObsidianPlugin: LinkagePlugin {
     }
 
     func supportedActions(for reference: TargetReference) -> Set<LinkageAction> {
-        [.copyLinkageLink, .copyMarkdownLink, .loopToCopiedLink]
+        [.copyLinkageLink, .copyMarkdownLink, .loopToCopiedLink, .sendToInbox]
     }
 }
