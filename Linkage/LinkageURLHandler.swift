@@ -6,6 +6,7 @@ enum LinkageAction: Int, CaseIterable {
     case copyContainingFolderLink = 3
     case copyFile = 4
     case loopToCopiedLink = 5
+    case sendToInbox = 6
 
     var menuTitle: String {
         switch self {
@@ -14,6 +15,7 @@ enum LinkageAction: Int, CaseIterable {
         case .copyContainingFolderLink: return "Copy containing folder linkage link"
         case .copyFile: return "Copy file"
         case .loopToCopiedLink: return "Loop to copied link"
+        case .sendToInbox: return "Send to Crow Inbox"
         }
     }
 
@@ -24,6 +26,7 @@ enum LinkageAction: Int, CaseIterable {
         case .copyContainingFolderLink: return "Folder"
         case .copyFile: return "File"
         case .loopToCopiedLink: return "Loop"
+        case .sendToInbox: return "Inbox"
         }
     }
 
@@ -35,6 +38,7 @@ enum LinkageAction: Int, CaseIterable {
         case "copyfolder", "folder", "containingfolder", "3": return .copyContainingFolderLink
         case "copyfile", "file", "4": return .copyFile
         case "loop", "looptocopied", "looptocopiedlink", "5": return .loopToCopiedLink
+        case "sendtoinbox", "sendtocrow", "crow", "inbox", "6": return .sendToInbox
         default: return nil
         }
     }
